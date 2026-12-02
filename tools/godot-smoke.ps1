@@ -116,9 +116,23 @@ function Invoke-Pass([string]$label, [string]$uiSize) {
 
     if ($null -ne $exitCode -and $exitCode -ne 0) { Fail "the $label pass exited with code $exitCode" }
     # Environmental noise that is NOT the client's fault (see the APPDATA note above).
-    $real = ($lines | Where-Object { $_ -match 'ERROR' } |
-             Where-Object { $_ -notmatch 'root certificate store' } |
-             Where-Object { $_ -notmatch "Failed to open 'user://logs/" })
+    # Environmental noise that is NOT the client's fault:
+    #   * the certificate-store error (sandbox cannot read the Windows cert store)
+    #   * its C# backtrace frames (they follow the ERROR line and are not errors themselves)
+    #   * Godot's own user:// log-file warning when APPDATA is redirected
+    $noise = @(
+        'root certificate store',
+        "Failed to open 'user://logs/",
+        'Godot\.NativeInterop',
+        'Godot\.Bridge\.CSharpInstanceBridge',
+        'C# backtrace',
+        '^\s*\[[0-9]+\]\s',
+        '^\s*at: '
+    )
+    $real = ($lines | Where-Object { $_ -match 'ERROR' } | Where-Object {
+        $line = $_
+        -not ($noise | Where-Object { $line -match $_ })
+    })
     if ($real.Count -gt 0) {
         foreach ($l in $real) { Write-Host ("    ! " + $l.Trim()) }
         Fail "the $label pass printed an engine ERROR"

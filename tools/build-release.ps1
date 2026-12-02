@@ -62,6 +62,9 @@ finally {
 }
 
 # 4) 服务端（自包含，目标机不需要装 .NET）
+# 导出会在工程里留下 .import / .godot\imported；开发时直读原图会被 Godot 告警。
+Get-ChildItem (Join-Path $repo 'WaningOath') -Recurse -File -Filter *.import -ErrorAction SilentlyContinue | Remove-Item -Force
+Remove-Item (Join-Path $repo 'WaningOath\.godot\imported') -Recurse -Force -ErrorAction SilentlyContinue
 Say 'publishing server (self-contained win-x64) ...'
 $serverOut = Join-Path $root 'server'
 cmd /c "call tools\env.cmd >nul && dotnet publish WaningOath.Server\WaningOath.Server.csproj -c Release -r win-x64 --self-contained true -o `"$serverOut`" 2>&1" | Out-Null

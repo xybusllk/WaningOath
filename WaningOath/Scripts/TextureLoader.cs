@@ -29,6 +29,10 @@ internal static class TextureLoader
             }
 
             // 导出包：原始文件不在 pck 里，只有导入后的纹理。
+            // ⚠️ 先用 Exists 探一下：直接 Load 一个不存在的路径，Godot 会往
+            //    引擎日志里写 ERROR（变体回退时每次都会命中），把冒烟测试的
+            //    "不得有引擎 ERROR" 这条门禁弄红。
+            if (!ResourceLoader.Exists(path)) return null;
             return ResourceLoader.Load<Texture2D>(path);
         }
         catch

@@ -99,3 +99,8 @@ WaningOath/WaningOath.sln.bak
 # ---- Godot 编辑器生成的导入元数据（本项目的图走直读，不靠 .import）----
 WaningOath/**/*.import
 WaningOath/**/*.uid
+
+# ---- 与本仓库无关的本地资料 / 姊妹工程 ----
+DCCH/
+新角色原始稿/
+角色卡/
